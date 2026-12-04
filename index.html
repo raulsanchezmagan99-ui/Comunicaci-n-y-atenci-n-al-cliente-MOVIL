@@ -226,7 +226,7 @@
       </div>
 
       <div class="stats" id="resumen">
-        Respondidas: <strong>0</strong> | Aciertos: <strong>0</strong> | Fallos: <strong>0</strong> | Puntos: <strong>0.00</strong>
+        Respondidas: <strong>0</strong> | Aciertos: <strong>0</strong> | Fallos: <strong>0</strong> | Puntos: <strong>0.00 / 10</strong>
       </div>
 
       <div class="actions">
@@ -239,7 +239,7 @@
   </div>
 
   <div class="barra-inferior">
-    <span class="nota-rapida" id="nota-fija">Puntos: 0.00</span>
+    <span class="nota-rapida" id="nota-fija">Puntos: 0.00 / 10</span>
     <button type="button" class="primary" onclick="calcularNota()">Calcular nota</button>
   </div>
 
@@ -661,7 +661,7 @@
           const idRadio = `p${idx}_op${opIdx}`;
           html += `
             <label class="opcion" id="lbl_${idx}_${opIdx}" for="${idRadio}">
-              <input type="radio" id="${idRadio}" name="pregunta_${idx}" value="${opIdx}" onchange="actualizarVistaPrevia()" />
+              <input type="radio" id="${idRadio}" name="pregunta_${idx}" value="${opIdx}" onchange="corregirPregunta(${idx})" />
               <span>${op}</span>
             </label>
           `;
@@ -670,6 +670,28 @@
         div.innerHTML = html;
         contenedor.appendChild(div);
       });
+    }
+
+    function corregirPregunta(idx) {
+      const p = preguntas[idx];
+      p.opciones.forEach((_, opIdx) => {
+        const lbl = document.getElementById(`lbl_${idx}_${opIdx}`);
+        if (lbl) lbl.classList.remove("correcta", "incorrecta");
+      });
+
+      const marcada = document.querySelector(`input[name="pregunta_${idx}"]:checked`);
+      if (marcada) {
+        const elegida = parseInt(marcada.value, 10);
+        const lblCorrecta = document.getElementById(`lbl_${idx}_${p.correcta}`);
+        if (lblCorrecta) lblCorrecta.classList.add("correcta");
+
+        if (elegida !== p.correcta) {
+          const lblElegida = document.getElementById(`lbl_${idx}_${elegida}`);
+          if (lblElegida) lblElegida.classList.add("incorrecta");
+        }
+      }
+
+      actualizarVistaPrevia();
     }
 
     function obtenerConteos() {
@@ -720,25 +742,7 @@
     }
 
     function calcularNota() {
-      document.querySelectorAll(".opcion").forEach((el) => {
-        el.classList.remove("correcta", "incorrecta");
-      });
-
-      preguntas.forEach((p, idx) => {
-        const marcada = document.querySelector(`input[name="pregunta_${idx}"]:checked`);
-        const lblCorrecta = document.getElementById(`lbl_${idx}_${p.correcta}`);
-        if (lblCorrecta) lblCorrecta.classList.add("correcta");
-
-        if (marcada) {
-          const elegida = parseInt(marcada.value, 10);
-          if (elegida !== p.correcta) {
-            const lblElegida = document.getElementById(`lbl_${idx}_${elegida}`);
-            if (lblElegida) lblElegida.classList.add("incorrecta");
-          }
-        }
-      });
-
-      actualizarVistaPrevia();
+      preguntas.forEach((_, idx) => corregirPregunta(idx));
       document.getElementById("resumen").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
@@ -758,3 +762,11 @@
   </script>
 </body>
 </html>
+```[cite: 1, 2]
+
+### Qué hace ahora y qué debes tener en cuenta
+* **Feedback al instante:** tocas una opción y te marca en verde la buena (y en rojo la tuya si fallaste), sumando o restando al momento sin tener que esperar al final.
+* **Cálculo de nota:** al seleccionar la primera opción del desplegable usa `+0,25` por acierto, `-0,08` por fallo y `0` en blanco (sobre `10`)[cite: 1, 2].
+* **Limitación de estudio vs. examen:** corregir al instante te ayuda a memorizar rápido en el iPhone, pero al ver la respuesta antes de terminar no simula las condiciones reales de un examen con única corrección al final ni el cronómetro de 50 minutos[cite: 1].
+
+Súbelo como `index.html` a tu repositorio y pruébalo en el iPhone. ¿Te funciona ya tal como esperabas?
