@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comunicación y atención al cliente - Test</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #171a21;
+      --card-hover: #1e222b;
+      --border: #2a2f3a;
+      --text: #eef1f6;
+      --muted: #9aa3b2;
+      --accent: #3b82f6;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --ok-border: #22c55e;
+      --bad-bg: rgba(239, 68, 68, 0.14);
+      --bad-border: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px 12px 96px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      line-height: 1.25;
+      margin: 4px 0 14px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    label.select-label {
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      font-size: 16px;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .stats {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .stats strong {
+      color: var(--text);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button {
+      min-height: 46px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-hover);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .pregunta {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .enunciado {
+      font-weight: 600;
+      margin-bottom: 12px;
+      font-size: 1rem;
+    }
+
+    .opcion {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      cursor: pointer;
+      min-height: 46px;
+    }
+
+    .opcion:last-child {
+      margin-bottom: 0;
+    }
+
+    .opcion input[type="radio"] {
+      margin-top: 3px;
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+    }
+
+    .opcion.correcta {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+
+    .opcion.incorrecta {
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+    }
+
+    .barra-inferior {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(23, 26, 33, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .barra-inferior .nota-rapida {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .barra-inferior button {
+      min-height: 40px;
+      padding: 8px 14px;
+      font-size: 14px;
+    }
+
+    @media (min-width: 640px) {
+      body {
+        padding: 20px 18px 40px;
+      }
+
+      .row {
+        flex-direction: row;
+        align-items: center;
+      }
+
+      select {
+        width: auto;
+        min-width: 320px;
+      }
+
+      .actions {
+        display: flex;
+        justify-content: flex-start;
+      }
+
+      .barra-inferior {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Comunicación y atención al cliente</h1>
+
+    <div class="panel">
+      <div class="row">
+        <label class="select-label" for="escala">Puntuación:</label>
+        <select id="escala" onchange="actualizarVistaPrevia()">
+          <option value="universae">+0,25 acierto / -0,08 fallo (sobre 10)</option>
+          <option value="escala40_033">+1,00 acierto / -0,33 fallo (sobre 40)</option>
+          <option value="escala40_0">+1,00 acierto / 0 fallo (sobre 40)</option>
+        </select>
+      </div>
+
+      <div class="stats" id="resumen">
+        Respondidas: <strong>0</strong> | Aciertos: <strong>0</strong> | Fallos: <strong>0</strong> | Puntos: <strong>0.00</strong>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="primary" onclick="calcularNota()">Calcular nota final</button>
+        <button type="button" onclick="repetirTest()">Repetir test</button>
+      </div>
+    </div>
+
+    <div id="contenedor-preguntas"></div>
+  </div>
+
+  <div class="barra-inferior">
+    <span class="nota-rapida" id="nota-fija">Puntos: 0.00</span>
+    <button type="button" class="primary" onclick="calcularNota()">Calcular nota</button>
+  </div>
+
+  <script>
+    const preguntas = [
+      {
+        texto: "Pregunta 1: ____________________ no implica únicamente convertirse en la primera opción de los consumidores, también implica establecer una relación a largo plazo con estos estimulándose las compras de repetición",
+        opciones: [
+          "A. La fidelización de clientes",
+          "B. La atención al cliente",
+          "C. La satisfacción del cliente",
+          "D. Todas son correctas"
+        ],
+        correcta: 0
+      },
+      {
+        texto: "Pregunta 2: ¿A qué corresponden las siglas ADICAE?",
+        opciones: [
+          "A. Asociación de Usuarios de Bancos, Cajas y Seguros de España",
+          "B. Asociación de Usuarios de la Comunicación de España",
+          "C. Asociación Española de Cooperativas de Consumidores y Usuarios",
+          "D. Asociación de Departamentos Internacionales de Consumidores Afectados por las Estafas"
+        ],
+        correcta: 0
+      },
+      {
+        texto: "Pregunta 3: ¿A qué corresponden las siglas B2C?",
+        opciones: [
+          "A. Business To Costumer",
+          "B. Bank Two Comrades",
+          "C. Bankrupcy Too Common",
+          "D. Believe In Your Costumer"
+        ],
+        correcta: 0
+      },
+      {
+        texto: "Pregunta 4: ¿Cuál de las siguientes afirmaciones es respecto a la Extranet?",
+        opciones: [
+          "A. Es una red interna a la que no puede acceder cualquiera.",
+          "B. Es una red que está limitada a un número concreto de usuarios",
+          "C. Es un sistema de comunicación no presencial que da la posibilidad a dos o más personas para tener una conversación a través de un medio informático en tiempo real utilizando imagen y sonido.",
+          "D. Son sitios web con contenido sobre una empresa en particular, se basa en palabras clave y debe actualizarse con frecuencia."
+        ],
+        correcta: 1
+      },
+      {
+        texto: "Pregunta 5: ¿Cuál de las siguientes áreas no pertenecen en general a una Dirección General de Marketing?",
+        opciones: [
+          "A. Área de producción.",
+          "B. Área de distribución.",
+          "C. Área de gestión de redes",
+          "D. Área de publicidad."
+        ],
+        correcta: 2
+      },
+      {
+        texto: "Pregunta 6: ¿Cuál de las siguientes es una barrera semántica?",
+        opciones: [
+          "A. Tener una actitud positiva o negativa para con nuestro interlocutor.",
+          "B. No conocer el idioma.",
+          "C. Letra ininteligible.",
+          "
